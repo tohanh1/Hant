@@ -860,7 +860,7 @@ function viewSet(){
    '<div class="sec"><h2>Giao diện</h2><div class="seg"><button type="button" data-th="auto" aria-pressed="'+(mode==='auto')+'">Tự động</button><button type="button" data-th="light" aria-pressed="'+(mode==='light')+'">Sáng</button><button type="button" data-th="dark" aria-pressed="'+(mode==='dark')+'">Tối</button></div></div>'+
    '<div class="sec"><h2>Dữ liệu</h2><div class="card" style="display:grid;gap:10px">'+
    '<div class="grid2"><button class="btn" data-act="month" type="button" id="bMonth">Bắt đầu tháng mới</button><button class="btn danger" data-act="reset" type="button" id="bReset">Xóa tất cả</button></div>'+
-   '<p class="mini" style="margin:0">Bắt đầu tháng mới sẽ xóa tiền thu và dữ liệu NTU, chỉ giữ hồ sơ Thu kỳ và Ngoại lệ. Target được giữ để bạn tự cập nhật. Hãy sao lưu thủ công trước khi bấm.</p></div></div>'+
+   '<p class="mini" style="margin:0">Bắt đầu tháng mới sẽ xóa target, NTU CIC OK, tiền thu và dữ liệu trách nhiệm NTU. Giữ tên và kiểu thu của hồ sơ Thu kỳ, Thu 1.0 và Ngoại lệ. Hãy sao lưu thủ công trước khi bấm.</p></div></div>'+
    '<p class="foot">KPI thu hồi nợ · giao diện v7</p>';
   var f=document.getElementById('file');if(f)f.addEventListener('change',function(){var r=new FileReader();r.onload=function(){doImport(String(r.result))};if(f.files[0])r.readAsText(f.files[0])});
   setStt(stt);
