@@ -491,7 +491,7 @@ function doRedo(){if(!redo.length){toast('Không có thao tác để làm lại'
 function changed(){S.demo=false;fixPos(S.ntu);save();head();updUndo();schedSync(1200)}
 
 /* ---------- sync (Google Sheet via Apps Script web app) ---------- */
-var syncing=false,lastSync=0,dirtyRender=false,stt='idle',syncTimer;
+var syncing=false,syncFlight=null,savingSyncConfig=false,lastSync=0,dirtyRender=false,stt='idle',syncTimer;
 function eq(a,b){return String(a==null?'':a)===String(b==null?'':b)}
 function pick(o,F){var r={};F.forEach(function(f){r[f]=o[f]==null?'':o[f]});return r}
 function kOf(l,x){return l==='ntu'&&x.hd?'h'+String(x.hd).trim():l==='cust'&&x.sid?'s'+x.sid:'r'+x.row}
@@ -557,11 +557,11 @@ function setStt(k){stt=k;var b=document.getElementById('sy'),t=document.getEleme
 function focusedInput(){var a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='SELECT'||a.tagName==='TEXTAREA')&&view.contains(a)}
 function schedSync(ms){if(!cfg.on||!cfg.url)return;clearTimeout(syncTimer);syncTimer=setTimeout(sync,ms)}
 function sync(){
-  if(!cfg.on||!cfg.url||!cfg.token)return Promise.resolve();
-  if(!navigator.onLine){setStt('off');return Promise.resolve()}
-  if(syncing){schedSync(1500);return Promise.resolve()}
+  if(!cfg.on||!cfg.url||!cfg.token)return Promise.resolve(false);
+  if(!navigator.onLine){setStt('off');return Promise.resolve(false)}
+  if(syncing){schedSync(1500);return syncFlight||Promise.resolve(false)}
   syncing=true;if(sync.manual)setStt('busy');
-  return call('GET').then(function(j){
+  syncFlight=Promise.resolve().then(function(){return call('GET')}).then(function(j){
     var hadBase=!!base,R=normR(j.data),before=JSON.stringify([S.cust,S.ntu,pick(S,SF)]),M,patches;
     if(base && (base.generation||'initial') !== R.generation){
       S.cust=R.cust.map(function(x){return Object.assign({id:uid()},x)});
@@ -608,10 +608,28 @@ function sync(){
       wr(BKEY,base);save();
       if(!focusedInput())render();else dirtyRender=true;
     });
-  }).then(function(){lastSync=Date.now();sync.err='';if(sync.manual||stt==='err'||stt==='busy')setStt('ok');sync.manual=false},function(e){sync.err=e&&e.message||'';sync.manual=false;setStt(navigator.onLine?'err':'off')})
-  .then(function(){syncing=false});
+  }).then(function(){lastSync=Date.now();sync.err='';if(sync.manual||stt==='err'||stt==='busy'||stt==='idle'||stt==='off')setStt('ok');sync.manual=false;return true},function(e){sync.err=e&&e.message||'';sync.manual=false;setStt(navigator.onLine?'err':'off');return false})
+  .then(function(ok){syncing=false;syncFlight=null;return ok});
+  return syncFlight;
 }
 sync.err='';
+function saveSyncConnection(){
+  var url=document.getElementById('sy-url').value.trim(),token=document.getElementById('sy-token').value.trim();
+  if(!url){toast('Nhập địa chỉ Web App');return}
+  if(!token){toast('Nhập mật khẩu đồng bộ');return}
+  if(savingSyncConfig||syncing&&!syncFlight){toast('Đang xử lý, vui lòng chờ');return}
+  savingSyncConfig=true;
+  return (syncFlight||Promise.resolve()).then(function(){
+    clearTimeout(syncTimer);
+    var endpointChanged=cfg.url!==url;
+    cfg={url:url,token:token,on:true,poll:12000};wr(CKEY,cfg);
+    if(endpointChanged){base=null;wr(BKEY,null)}
+    sync.err='';sync.manual=true;setStt('busy');
+    return sync();
+  }).then(function(ok){
+    toast(ok?'Đã kết nối Google Sheet':(navigator.onLine?'Chưa kết nối được: '+(sync.err||'không nhận được kết quả từ máy chủ'):'Ngoại tuyến: kiểm tra kết nối mạng'));
+  }).finally(function(){savingSyncConfig=false});
+}
 window.addEventListener('online',function(){schedSync(300)});
 window.addEventListener('offline',function(){if(cfg.on)setStt('off')});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')schedSync(300)});
@@ -972,8 +990,7 @@ document.addEventListener('click',function(e){
     logEv('Thêm '+grp(amt)+' '+comp.t+' · '+kindLabel(comp.k)+(comp.name?' · '+comp.name:'')+(tgt.row!=null?' (vào dòng có sẵn)':''));
     tgt[comp.t==='COF'?'cof':'non']=amt;if(comp.k===NL){tgt.hc=comp.hc;tgt.hn=comp.hn}fixPe(tgt);
     comp.amt='';comp.name='';comp.customerId='';compOpen=false;changed();render();toast('Đã thêm khoản thu')}
-  else if(a==='sysave'){cfg={url:document.getElementById('sy-url').value.trim(),token:document.getElementById('sy-token').value.trim(),on:true,poll:12000};wr(CKEY,cfg);base=null;wr(BKEY,null);
-    if(!cfg.url){toast('Nhập địa chỉ Web App');return}setStt('busy');sync().then(function(){toast(stt==='ok'?'Đã kết nối Google Sheet':'Chưa kết nối được: '+(sync.err||'kiểm tra lại'))})}
+  else if(a==='sysave')saveSyncConnection();
   else if(a==='syoff'){cfg.on=false;wr(CKEY,cfg);setStt('idle');toast('Đã ngắt đồng bộ')}
   else if(a==='cphd'&&row){var fi=findItem(row),hv=fi?String(fi[0][fi[1]].hd||''):'';if(!hv){toast('Hồ sơ chưa có số HĐ');return}
     var okc=function(){toast('Đã sao chép số HĐ '+hv)},nok=function(){toast('Số HĐ: '+hv)};
