@@ -508,16 +508,31 @@ function adoptCustIds(R){
   var remoteIds={};R.cust.forEach(function(r){if(r.sid)remoteIds[r.sid]=1});
   var older=(base.cust||[]).filter(function(b){return !b.sid||!remoteIds[b.sid]});
   if(!older.length)return;
-  var used={};
+  var used={}, actions=[], dropped=[];
+  (base.cust||[]).forEach(function(b){if(b.sid&&remoteIds[b.sid])used[b.sid]=true});
   older.forEach(function(b){
-    function same(x){return eq(b.n,x.n)&&eq(b.k,x.k)&&eq(b.cof,x.cof)&&eq(b.non,x.non)&&eq(b.pe,x.pe)}
-    var candidates=R.cust.filter(function(x){return x.sid&&!used[x.sid]&&same(x)});
-    if(candidates.length!==1)candidates=R.cust.filter(function(x){return x.sid&&!used[x.sid]&&eq(b.n,x.n)&&eq(b.k,x.k)});
-    if(candidates.length!==1)throw new Error('Đổi vị trí hoặc trùng hồ sơ Thu tiền: cần sao lưu JSON và kiểm tra trước khi đồng bộ');
-    var match=candidates[0],oldSid=b.sid;used[match.sid]=true;b.sid=match.sid;
-    S.cust.forEach(function(x){if((oldSid&&x.sid===oldSid)||(!x.sid&&x.row===b.row)){x.sid=match.sid}});
-    if(oldSid&&S.mineSid&&S.mineSid[oldSid]){S.mineSid[match.sid]=1;delete S.mineSid[oldSid]}
+    function same(x){return CF.every(function(f){return eq(b[f],x[f])})}
+    var local=S.cust.filter(function(x){return b.sid?x.sid===b.sid:!x.sid&&x.row===b.row});
+    var named=R.cust.filter(function(x){return x.sid&&eq(b.n,x.n)&&eq(b.k,x.k)});
+    var exact=named.filter(function(x){return !used[x.sid]&&same(x)});
+    var candidates=exact.length===1?exact:named.filter(function(x){return !used[x.sid]});
+    if(candidates.length===1&&local.length<=1){
+      var match=candidates[0];used[match.sid]=true;actions.push({base:b,local:local[0],sid:match.sid});return;
+    }
+    if(!named.length&&local.length===1&&same(local[0])){
+      dropped.push({base:b,local:local[0]});return;
+    }
+    throw new Error('Hồ sơ Thu tiền có thay đổi chưa đối chiếu được hoặc trùng tên và kiểu thu. Dữ liệu chưa được gửi lên Sheet.');
   });
+  actions.forEach(function(x){
+    var oldSid=x.base.sid;x.base.sid=x.sid;
+    if(x.local)x.local.sid=x.sid;
+    if(oldSid&&S.mineSid&&S.mineSid[oldSid]){S.mineSid[x.sid]=1;delete S.mineSid[oldSid]}
+  });
+  if(dropped.length){
+    base.cust=base.cust.filter(function(b){return !dropped.some(function(x){return x.base===b})});
+    S.cust=S.cust.filter(function(c){return !dropped.some(function(x){return x.local===c})});
+  }
   S.mineSid=S.mineSid||{};
   S.cust.forEach(function(x){if(x.sid&&S.mine&&S.mine[x.row])S.mineSid[x.sid]=1});
 }
