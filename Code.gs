@@ -110,11 +110,21 @@ function sortNtuNow() {
   sortNtu_(sh, layout_(sh));
 }
 
+/* Fail closed: the new MIX CHUẨN sheet has a different layout. */
+function missingTargetMessage_() {
+  var ss = SpreadsheetApp.getActive();
+  var names = ss.getSheets().map(function(s){return s.getName()});
+  var preview = names.filter(function(n){return /^MIX/i.test(n)}).slice(0,5).join(', ');
+  return 'Tab đồng bộ '+CFG.SHEET+' không còn tồn tại trong '+ss.getName()+
+    '. Các tab MIX hiện có: '+(preview||'không có')+
+    '. Không tự chuyển sang MIX CHUẨN vì cấu trúc cột đã thay đổi. Cần nâng cấp bộ kết nối trước khi đồng bộ.';
+}
+
 function doGet(e) {
   try {
     if (!e || !e.parameter || e.parameter.token !== CFG.TOKEN) return out_({ok: false, error: 'auth'});
     var sh = SpreadsheetApp.getActive().getSheetByName(CFG.SHEET);
-    if (!sh) return out_({ok: false, error: 'Không thấy tab ' + CFG.SHEET});
+    if (!sh) return out_({ok: false, error: missingTargetMessage_()});
     var lock = LockService.getScriptLock();
     lock.waitLock(20000);
     try { return out_({ok: true, data: read_(sh)}); }
@@ -131,7 +141,7 @@ function doPost(e) {
     if (body.token !== CFG.TOKEN) return out_({ok: false, error: 'auth'});
     lock.waitLock(20000);
     var sh = SpreadsheetApp.getActive().getSheetByName(CFG.SHEET);
-    if (!sh) return out_({ok: false, error: 'Không thấy tab ' + CFG.SHEET});
+    if (!sh) return out_({ok: false, error: missingTargetMessage_()});
     var generation = monthGeneration_(sh);
     if (body.generation !== generation)
       return out_({ok: false, error: 'Tháng đã đổi hoặc ứng dụng chưa tải dữ liệu mới. Hãy tải lại trước khi ghi.'});
