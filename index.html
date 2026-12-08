@@ -411,6 +411,22 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 
 .hero-finance-top{margin-top:5px;align-items:center;flex-wrap:wrap}
 .hero-finance .net2{margin:0;flex:1 1 auto;min-width:90px}
+
+/* Compact ring-only KPI bar and simple contribution lines */
+.hero-kpi .ring{overflow:visible}
+.ring-kpi-track{position:absolute;left:15%;right:15%;bottom:12px;height:6px;border-radius:999px;background:rgba(255,255,255,.21);display:flex;overflow:visible;z-index:2}
+.ring-kpi-track>span{height:100%;display:block}
+.ring-kpi-money{background:var(--glow);border-radius:999px 0 0 999px}
+.ring-kpi-ntu{background:#55cba0;border-radius:0 999px 999px 0}
+.ring-kpi-goal{position:absolute;top:-3px;height:12px;border-left:1.5px dashed #fff}
+.hero-finance-top .chp{font-size:12px;padding:5px 9px;font-weight:800}
+.hero-kpi-lower{gap:7px}
+.hero-kpi-text{display:flex;align-items:center;gap:5px 14px;flex-wrap:wrap;font-size:12px;line-height:1.5;color:rgba(255,255,255,.87)}
+.hero-kpi-text span{white-space:normal}
+.hero-kpi-text b{font-variant-numeric:tabular-nums;color:#fff;font-size:13px}
+.hero-kpi-text i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.hero-kpi-text .key-money{background:var(--glow)}.hero-kpi-text .key-ntu{background:#55cba0}
+@media(max-width:380px){.ring-kpi-track{bottom:10px}.hero-finance-top .chp{font-size:11px;padding:4px 7px}}
 </style>
 </head>
 <body>
@@ -742,30 +758,25 @@ function moneyProgressCard(label,amount,target,pctValue,onePct,colorClass,note){
    (note?'<i class="money-progress-unit">'+(ready?money(onePct)+' = 1% '+note:'Chưa có hệ số 1%')+'</i>':'')+'</div>';
 }
 /* KPI contributions are percentage points, not separate collection attainment rates. */
-function kpiNextBonusBar(o,nc,nn) {
-  var next=o.next?o.next[0]:null;
-  var scale=Math.max(1,o.total,next||0)*1.04;
+/* Micro stacked bar: placed one text line below the 'hoàn thành' label in the ring. */
+function ringKpiProgress(o){
+  var next=o.next?o.next[0]:null,scale=Math.max(1,o.total,next||0)*1.04;
   var a=Math.max(0,num(o.kqTien)),b=Math.max(0,num(o.kqNtu));
   var wa=Math.min(100,100*a/scale),wb=Math.min(100-wa,100*b/scale);
-  var pointer=next==null?'':('<i class="kpi-goal" style="left:'+Math.min(100,next/scale*100).toFixed(2)+'%"></i>');
-  var guidance=next==null?
-    '<p class="hero-next-tip">Đã vượt mốc thưởng cao nhất.</p>':
+  return '<div class="ring-kpi-track" role="img" aria-label="Tiền thu đóng góp '+pct(o.kqTien,2)+', NTU đóng góp '+pct(o.kqNtu,2)+'">'+
+    '<span class="ring-kpi-money" style="width:'+wa.toFixed(2)+'%"></span>'+
+    '<span class="ring-kpi-ntu" style="width:'+wb.toFixed(2)+'%"></span>'+
+    (next==null?'':'<i class="ring-kpi-goal" style="left:'+Math.min(100,next/scale*100).toFixed(2)+'%"></i>')+'</div>';
+}
+function kpiNextBonusBar(o,nc,nn){
+  var next=o.next?o.next[0]:null;
+  var guidance=next==null?'<p class="hero-next-tip">Đã vượt mốc thưởng cao nhất.</p>':
     '<p class="hero-next-tip">Để lên bậc <b>'+pct(next,0)+'</b> ('+pct(o.next[1],2)+
     '): cần thêm khoảng <b>'+(nc==null?'—':money(nc))+'</b> COF, hoặc <b>'+
     (nn==null?'—':money(nn))+'</b> NON (tính riêng từng loại).</p>';
-  return '<div class="hero-kpi-lower" aria-label="KPI tổng và mốc thưởng kế tiếp">'+guidance+
-    '<div class="hero-kpi-heading"><strong>TIẾN ĐỘ KPI TỔNG</strong>'+
-    '<span>'+(next==null?'Đã vượt mốc cao nhất':'Mốc tiếp: '+pct(next,0))+'</span></div>'+
-    '<div class="kpi-next-track" role="img" aria-label="Tiền thu đóng góp '+pct(o.kqTien,2)+
-    '; NTU đóng góp '+pct(o.kqNtu,2)+'">'+
-      '<span class="kpi-part money" style="width:'+wa.toFixed(2)+'%"></span>'+
-      '<span class="kpi-part ntu" style="width:'+wb.toFixed(2)+'%"></span>'+pointer+'</div>'+
-    '<div class="hero-kpi-breakdown">'+
-      '<div><small><i class="key-money"></i>Tiền thu đóng góp</small><b>'+pct(o.kqTien,3)+'</b></div>'+
-      '<div><small><i class="key-ntu"></i>NTU đóng góp</small><b>'+pct(o.kqNtu,3)+'</b></div>'+
-      '<div><small>COF cần thêm</small><b>'+(next==null?'—':nc==null?'Không xác định':money(nc))+'</b></div>'+
-      '<div><small>NON cần thêm</small><b>'+(next==null?'—':nn==null?'Không xác định':money(nn))+'</b></div>'+
-    '</div></div>';
+  return '<div class="hero-kpi-lower" aria-label="Đóng góp KPI và mốc thưởng">'+guidance+
+    '<div class="hero-kpi-text"><span><i class="key-money"></i>Tiền thu đóng góp: <b>'+pct(o.kqTien,3)+'</b></span>'+
+    '<span><i class="key-ntu"></i>NTU đóng góp: <b>'+pct(o.kqNtu,3)+'</b></span></div></div>';
 }
 
 function ovHTML(){
@@ -776,7 +787,7 @@ function ovHTML(){
   var meta=[];if(greetingCode)meta.push('<span>Mã nhân viên: <b>'+esc(greetingCode)+'</b></span>');if(greetingTeam)meta.push('<span>Team: <b>'+esc(greetingTeam)+'</b></span>');
   var h='<section class="profile-greeting" aria-label="Lời chào cá nhân"><div class="profile-greeting-main"><span class="profile-greeting-avatar" aria-hidden="true">✦</span><div><small>CHÀO MỪNG TRỞ LẠI</small><strong>Xin chào, '+(greetingName?esc(greetingName):'bạn')+'!</strong></div></div>'+(meta.length?'<div class="profile-greeting-meta">'+meta.join('')+'</div>':'')+'<p>Chúc bạn một ngày làm việc hiệu quả và đạt mục tiêu KPI!</p></section>';
   var nc=nx?need(S,'cof'):null,nn=nx?need(S,'non'):null;
-  h+='<div class="bhero hero-kpi"><div class="row2"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52"/><circle class="v" cx="60" cy="60" r="52" stroke-dasharray="'+(v*C).toFixed(1)+' '+C.toFixed(1)+'"/>'+(ov>0?'<circle class="o" cx="60" cy="60" r="40" stroke-dasharray="'+(ov*2*Math.PI*40).toFixed(1)+' '+(2*Math.PI*40).toFixed(1)+'" style="stroke-width:7"/>':'')+'</svg><b><span>'+pct(o.total,1)+'<small>hoàn thành</small></span></b></div>'+
+  h+='<div class="bhero hero-kpi"><div class="row2"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52"/><circle class="v" cx="60" cy="60" r="52" stroke-dasharray="'+(v*C).toFixed(1)+' '+C.toFixed(1)+'"/>'+(ov>0?'<circle class="o" cx="60" cy="60" r="40" stroke-dasharray="'+(ov*2*Math.PI*40).toFixed(1)+' '+(2*Math.PI*40).toFixed(1)+'" style="stroke-width:7"/>':'')+'</svg><b><span>'+pct(o.total,1)+'<small>hoàn thành</small></span></b>'+ringKpiProgress(o)+'</div>'+
    '<div class="hero-finance"><small class="k">Thực nhận sau thuế</small><div class="hero-finance-top">'+
    '<div class="net2">'+money(o.thuc)+'</div><span class="chp g">Bậc bonus '+pct(o.rate,2)+'</span></div></div></div>'+
    kpiNextBonusBar(o,nc,nn)+'</div>';
