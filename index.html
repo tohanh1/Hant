@@ -363,6 +363,22 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .money-progress-meta{display:flex;gap:4px 12px;justify-content:space-between;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .money-progress-meta b{color:var(--ink);font-size:12px}
 .money-progress-unit{font-style:normal;font-size:12px;font-weight:700;color:var(--ink)}
+
+.kpi-next{display:grid;gap:12px;margin-top:12px}
+.kpi-next-header,.kpi-next-foot{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px}
+.kpi-next-header>div{display:grid;gap:3px}
+.kpi-next-header small{font-size:11px;color:var(--muted);font-weight:700}
+.kpi-next-header b{font-size:clamp(23px,4vw,34px);letter-spacing:-.04em}
+.kpi-next-target{text-align:right}.kpi-next-target strong{font-size:21px}
+.kpi-next-track{display:flex;position:relative;overflow:visible;border-radius:7px;background:var(--soft);border:1px solid var(--line);height:19px}
+.kpi-part{height:100%;display:block}.kpi-part.money{background:var(--cof);border-radius:6px 0 0 6px}
+.kpi-part.ntu{background:var(--ntu);border-radius:0 6px 6px 0}
+.kpi-goal{position:absolute;height:30px;top:-6px;border-left:2px dashed var(--ink)}
+.kpi-next-foot{font-size:12px;color:var(--muted);align-items:center}
+.kpi-next-foot strong{color:var(--ink)}
+.kpi-next-foot i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:3px}
+.kpi-next-foot .key-money{background:var(--cof)}.kpi-next-foot .key-ntu{background:var(--ntu)}
+.kpi-next p{margin:0}
 </style>
 </head>
 <body>
@@ -694,6 +710,25 @@ function moneyProgressCard(label,amount,target,pctValue,onePct,colorClass,note){
    '<span>'+(ready&&progress>1?'Vượt chỉ tiêu '+pct(progress-1,1):ready?'Còn thiếu '+money(Math.max(0,num(target)-num(amount))):'Chưa nhập chỉ tiêu')+'</span></div>'+
    '<i class="money-progress-unit">'+(ready?money(onePct)+' = 1% '+note:'Chưa có hệ số 1%')+'</i></div>';
 }
+/* KPI contributions are percentage points, not separate collection attainment rates. */
+function kpiNextBonusBar(o) {
+  var next=o.next?o.next[0]:null;
+  var scale=Math.max(1,o.total,next||0)*1.04;
+  var a=Math.max(0,num(o.kqTien)),b=Math.max(0,num(o.kqNtu));
+  var wa=Math.min(100,100*a/scale),wb=Math.min(100-wa,100*b/scale);
+  var pointer=next==null?'':('<i class="kpi-goal" style="left:'+Math.min(100,next/scale*100).toFixed(2)+'%"></i>');
+  return '<section class="card kpi-next" aria-label="KPI tổng và mốc thưởng kế tiếp">'+
+    '<div class="kpi-next-header"><div><small>KPI TỔNG & MỐC THƯỞNG KẾ TIẾP</small><b>'+pct(o.total,3)+'</b></div>'+
+      '<div class="kpi-next-target">'+(next==null?'<strong>Đã qua mốc cao nhất</strong>':'<small>Mốc kế tiếp</small><strong>'+pct(next,0)+'</strong>')+'</div></div>'+
+    '<div class="kpi-next-track" aria-label="Đóng góp tiền thu và NTU">'+
+      '<span class="kpi-part money" style="width:'+wa.toFixed(2)+'%"></span>'+
+      '<span class="kpi-part ntu" style="width:'+wb.toFixed(2)+'%"></span>'+pointer+'</div>'+
+    '<div class="kpi-next-foot"><span><i class="key-money"></i> Tiền thu: '+pct(o.kqTien,3)+' điểm đóng góp</span>'+
+    '<span><i class="key-ntu"></i> NTU: '+pct(o.kqNtu,3)+' điểm đóng góp</span>'+
+    '<strong>'+(next==null?'Không còn mốc thưởng cao hơn':'Còn '+pct(Math.max(0,next-o.total),3).replace('%',' điểm %'))+'</strong></div>'+
+    '<p class="mini">KPI tổng = đóng góp tiền thu + đóng góp NTU; khác tỷ lệ hoàn thành chỉ tiêu tiền.</p></section>';
+}
+
 function ovHTML(){
   var o=calc(S),nx=o.next?o.next[0]:null;
   var max=Math.max(1.2,o.pCof,o.pNon,o.pNtu,o.total,nx||0)*1.06,mk2=[{at:1}];if(nx)mk2.push({at:nx,c:'nx'});
@@ -704,6 +739,7 @@ function ovHTML(){
   h+='<div class="bhero"><div class="row2"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52"/><circle class="v" cx="60" cy="60" r="52" stroke-dasharray="'+(v*C).toFixed(1)+' '+C.toFixed(1)+'"/>'+(ov>0?'<circle class="o" cx="60" cy="60" r="40" stroke-dasharray="'+(ov*2*Math.PI*40).toFixed(1)+' '+(2*Math.PI*40).toFixed(1)+'" style="stroke-width:7"/>':'')+'</svg><b><span>'+pct(o.total,1)+'<small>hoàn thành</small></span></b></div>'+
    '<div><small class="k">Thực nhận sau thuế</small><div class="net2">'+money(o.thuc)+'</div><span class="chp g">Bậc bonus '+pct(o.rate,2)+'</span></div></div>'+
    '<div class="sub">'+(over>=0?'Vượt mức 100%: +'+pct(over):'Còn thiếu '+pct(-over)+' đến mốc 100%')+' · KQ tiền thu '+pct(o.kqTien)+' + KQ NTU '+pct(o.kqNtu)+'</div></div>';
+  h+=kpiNextBonusBar(o);
   var tot6=o.cof+o.non,tg6=num(S.tCOF)+num(S.tNON);
   h+='<div class="bento money-progress-grid">'+
    moneyProgressCard('THU COF',o.cof,S.tCOF,o.pCof,num(S.tCOF)/40,'c1','KPI tiền COF')+
