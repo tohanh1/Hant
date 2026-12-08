@@ -408,6 +408,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .hero-kpi-breakdown .key-money{background:var(--glow)}
 .hero-kpi-breakdown .key-ntu{background:#55cba0}
 @media(max-width:380px){.hero-kpi{padding:12px}.hero-kpi .row2{grid-template-columns:102px minmax(0,1fr);gap:9px}.hero-kpi .ring{width:102px;height:102px}.hero-finance-top .chp{font-size:9px}}
+
+.hero-finance-top{margin-top:5px;align-items:center;flex-wrap:wrap}
+.hero-finance .net2{margin:0;flex:1 1 auto;min-width:90px}
 </style>
 </head>
 <body>
@@ -774,8 +777,8 @@ function ovHTML(){
   var h='<section class="profile-greeting" aria-label="Lời chào cá nhân"><div class="profile-greeting-main"><span class="profile-greeting-avatar" aria-hidden="true">✦</span><div><small>CHÀO MỪNG TRỞ LẠI</small><strong>Xin chào, '+(greetingName?esc(greetingName):'bạn')+'!</strong></div></div>'+(meta.length?'<div class="profile-greeting-meta">'+meta.join('')+'</div>':'')+'<p>Chúc bạn một ngày làm việc hiệu quả và đạt mục tiêu KPI!</p></section>';
   var nc=nx?need(S,'cof'):null,nn=nx?need(S,'non'):null;
   h+='<div class="bhero hero-kpi"><div class="row2"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52"/><circle class="v" cx="60" cy="60" r="52" stroke-dasharray="'+(v*C).toFixed(1)+' '+C.toFixed(1)+'"/>'+(ov>0?'<circle class="o" cx="60" cy="60" r="40" stroke-dasharray="'+(ov*2*Math.PI*40).toFixed(1)+' '+(2*Math.PI*40).toFixed(1)+'" style="stroke-width:7"/>':'')+'</svg><b><span>'+pct(o.total,1)+'<small>hoàn thành</small></span></b></div>'+
-   '<div class="hero-finance"><div class="hero-finance-top"><small class="k">Thực nhận sau thuế</small><span class="chp g">Bậc bonus '+pct(o.rate,2)+'</span></div>'+
-   '<div class="net2">'+money(o.thuc)+'</div></div></div>'+
+   '<div class="hero-finance"><small class="k">Thực nhận sau thuế</small><div class="hero-finance-top">'+
+   '<div class="net2">'+money(o.thuc)+'</div><span class="chp g">Bậc bonus '+pct(o.rate,2)+'</span></div></div></div>'+
    kpiNextBonusBar(o,nc,nn)+'</div>';
   var tot6=o.cof+o.non,tg6=num(S.tCOF)+num(S.tNON);
   h+='<div class="bento money-progress-grid">'+
