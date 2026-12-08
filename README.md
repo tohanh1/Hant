@@ -56,3 +56,15 @@ Hướng dẫn bật, sao lưu, thử nghiệm và khôi phục: [HUONG-DAN-SAP-
 **Chú ý:** `Code.gs` trên GitHub chứa token mẫu, không tự bảo mật hay vận hành được nếu chưa cấu hình Apps Script. Không đưa token thật vào repo công khai. Nếu Apps Script chưa cập nhật, nút Reset sẽ từ chối nhận thành công và không tự xóa dữ liệu cục bộ.
 
 Bản sao lưu mã trước thay đổi: `backup/hant-before-month-reset-20261121`.
+
+
+## Bản cập nhật 08/12/2026 — KPI dashboard + kiểm tra đồng bộ
+
+- **Tổng quan HANT:** gộp Thu COF và Target COF thành một thẻ tiến độ ngang; tương tự NON và Tổng thu. Hiển thị tiền đã thu, chỉ tiêu, phần trăm đạt, tiền còn thiếu hoặc vượt, và COF Target / 40, NON Target / 60.
+- **Tổng thu:** hiển thị (COF Target + NON Target) / 100 như **1% chỉ tiêu tổng tham khảo**, không gọi đây là 1% KPI tổng có trọng số vì KPI tiền tính COF/NON theo hệ số riêng.
+- **KPI tổng:** thanh cộng dồn KPI tiền thu + KPI NTU và mốc thưởng kế tiếp, có thể hiển thị khi vượt 100%.
+- **Đồng bộ:** giãn polling 45 giây khi trang mở, gửi thay đổi sau nhập liệu; lỗi mạng có backoff; phát hiện server Code.gs cũ; tránh tự tải dữ liệu demo; ngăn tự ghi vào Sheet trống khi HANT có dữ liệu địa phương chưa được xác nhận; cảnh báo khi Apps Script bỏ qua bản ghi và tạm dừng tự gửi để người dùng kiểm tra.
+- **Lưu ý quan trọng:** ngày 08/12/2026, tab `MIX 1 NEW` không còn trong `HANH 2026`; thay bằng các tab `MIX CHUẨN`, `MIX LƯU TRỮ`... với cấu trúc khác (hồ sơ Thu tiền A9:E42, NTU F28:P42, Target ở C4/D4). Backend `Code.gs` cũ vẫn yêu cầu `MIX 1 NEW`. Vì an toàn **không tự chuyển đích** sang `MIX CHUẨN`; cần viết lại mapping backend và kiểm tra trước khi nối lại. Backend hiện báo lỗi rõ ràng khi đích cũ không tồn tại.
+- **Biểu đồ Google Sheets:** biểu đồ cũ của `MIX 1 NEW` không còn hiện diện trong file; thay đổi biểu đồ Sheet sẽ chỉ làm sau khi xác minh đích/mapping. Biểu đồ KPI trên *giao diện HANT* đã thêm.
+- **Triển khai:** cập nhật mã GitHub Pages **không có nghĩa** Apps Script đã triển khai; cần giữ token thật và cập nhật web app deployment sau khi nâng cấp mapping.
+- Bản sao lưu GitHub trước sửa: `backup/hant-before-kpi-bars-sync-20261208`.
