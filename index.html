@@ -379,6 +379,35 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .kpi-next-foot i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:3px}
 .kpi-next-foot .key-money{background:var(--cof)}.kpi-next-foot .key-ntu{background:var(--ntu)}
 .kpi-next p{margin:0}
+
+/* 2026-12: condensed top KPI hero with contribution progress in its lower half. */
+.hero-kpi{gap:12px;padding:15px 16px 16px}
+.hero-kpi .row2{grid-template-columns:112px minmax(0,1fr);align-items:start;gap:14px}
+.hero-kpi .ring{width:112px;height:112px}
+.hero-kpi .ring b{font-size:22px}
+.hero-kpi .net2{font-size:clamp(17px,4.7vw,23px);margin:7px 0 0;line-height:1.1}
+.hero-finance{min-width:0;padding-top:2px}
+.hero-finance-top{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.hero-finance-top .k{font-size:10px;line-height:1.25}
+.hero-finance-top .chp{font-size:10px;padding:3px 7px;white-space:nowrap}
+.hero-kpi-lower{display:grid;gap:10px}
+.hero-next-tip{margin:0;font-size:12px;line-height:1.5;color:rgba(255,255,255,.9)}
+.hero-next-tip b{color:var(--glow);font-weight:750}
+.hero-kpi-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px}
+.hero-kpi-heading strong{letter-spacing:.04em}
+.hero-kpi-heading span{color:var(--glow);font-weight:750}
+.hero-kpi .kpi-next-track{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.15);height:17px}
+.hero-kpi .kpi-part.money{background:var(--glow)}
+.hero-kpi .kpi-part.ntu{background:#55cba0}
+.hero-kpi .kpi-goal{border-left-color:#fff;top:-5px;height:26px}
+.hero-kpi-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hero-kpi-breakdown>div{min-width:0;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.08);border-radius:10px;padding:8px;display:grid;gap:3px}
+.hero-kpi-breakdown small{font-size:10px;line-height:1.3;color:rgba(255,255,255,.74)}
+.hero-kpi-breakdown b{font-size:clamp(12px,3vw,15px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hero-kpi-breakdown i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.hero-kpi-breakdown .key-money{background:var(--glow)}
+.hero-kpi-breakdown .key-ntu{background:#55cba0}
+@media(max-width:380px){.hero-kpi{padding:12px}.hero-kpi .row2{grid-template-columns:102px minmax(0,1fr);gap:9px}.hero-kpi .ring{width:102px;height:102px}.hero-finance-top .chp{font-size:9px}}
 </style>
 </head>
 <body>
@@ -706,27 +735,34 @@ function moneyProgressCard(label,amount,target,pctValue,onePct,colorClass,note){
    '<b>'+money(amount)+'</b>'+
    '<div class="money-progress-track" role="progressbar" aria-label="'+esc(label)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(Math.min(100,progress*100))+'">'+
     '<i style="width:'+Math.min(100,progress*100).toFixed(2)+'%"></i></div>'+
-   '<div class="money-progress-meta"><span>Chỉ tiêu: <b>'+money(target)+'</b></span>'+
-   '<span>'+(ready&&progress>1?'Vượt chỉ tiêu '+pct(progress-1,1):ready?'Còn thiếu '+money(Math.max(0,num(target)-num(amount))):'Chưa nhập chỉ tiêu')+'</span></div>'+
-   '<i class="money-progress-unit">'+(ready?money(onePct)+' = 1% '+note:'Chưa có hệ số 1%')+'</i></div>';
+   '<div class="money-progress-meta"><span>Chỉ tiêu: <b>'+money(target)+'</b></span></div>'+
+   (note?'<i class="money-progress-unit">'+(ready?money(onePct)+' = 1% '+note:'Chưa có hệ số 1%')+'</i>':'')+'</div>';
 }
 /* KPI contributions are percentage points, not separate collection attainment rates. */
-function kpiNextBonusBar(o) {
+function kpiNextBonusBar(o,nc,nn) {
   var next=o.next?o.next[0]:null;
   var scale=Math.max(1,o.total,next||0)*1.04;
   var a=Math.max(0,num(o.kqTien)),b=Math.max(0,num(o.kqNtu));
   var wa=Math.min(100,100*a/scale),wb=Math.min(100-wa,100*b/scale);
   var pointer=next==null?'':('<i class="kpi-goal" style="left:'+Math.min(100,next/scale*100).toFixed(2)+'%"></i>');
-  return '<section class="card kpi-next" aria-label="KPI tổng và mốc thưởng kế tiếp">'+
-    '<div class="kpi-next-header"><div><small>KPI TỔNG & MỐC THƯỞNG KẾ TIẾP</small><b>'+pct(o.total,3)+'</b></div>'+
-      '<div class="kpi-next-target">'+(next==null?'<strong>Đã qua mốc cao nhất</strong>':'<small>Mốc kế tiếp</small><strong>'+pct(next,0)+'</strong>')+'</div></div>'+
-    '<div class="kpi-next-track" aria-label="Đóng góp tiền thu và NTU">'+
+  var guidance=next==null?
+    '<p class="hero-next-tip">Đã vượt mốc thưởng cao nhất.</p>':
+    '<p class="hero-next-tip">Để lên bậc <b>'+pct(next,0)+'</b> ('+pct(o.next[1],2)+
+    '): cần thêm khoảng <b>'+(nc==null?'—':money(nc))+'</b> COF, hoặc <b>'+
+    (nn==null?'—':money(nn))+'</b> NON (tính riêng từng loại).</p>';
+  return '<div class="hero-kpi-lower" aria-label="KPI tổng và mốc thưởng kế tiếp">'+guidance+
+    '<div class="hero-kpi-heading"><strong>TIẾN ĐỘ KPI TỔNG</strong>'+
+    '<span>'+(next==null?'Đã vượt mốc cao nhất':'Mốc tiếp: '+pct(next,0))+'</span></div>'+
+    '<div class="kpi-next-track" role="img" aria-label="Tiền thu đóng góp '+pct(o.kqTien,2)+
+    '; NTU đóng góp '+pct(o.kqNtu,2)+'">'+
       '<span class="kpi-part money" style="width:'+wa.toFixed(2)+'%"></span>'+
       '<span class="kpi-part ntu" style="width:'+wb.toFixed(2)+'%"></span>'+pointer+'</div>'+
-    '<div class="kpi-next-foot"><span><i class="key-money"></i> Tiền thu: '+pct(o.kqTien,3).replace('%',' điểm %')+' đóng góp</span>'+
-    '<span><i class="key-ntu"></i> NTU: '+pct(o.kqNtu,3).replace('%',' điểm %')+' đóng góp</span>'+
-    '<strong>'+(next==null?'Không còn mốc thưởng cao hơn':'Còn '+pct(Math.max(0,next-o.total),3).replace('%',' điểm %'))+'</strong></div>'+
-    '<p class="mini">KPI tổng = đóng góp tiền thu + đóng góp NTU; khác tỷ lệ hoàn thành chỉ tiêu tiền.</p></section>';
+    '<div class="hero-kpi-breakdown">'+
+      '<div><small><i class="key-money"></i>Tiền thu đóng góp</small><b>'+pct(o.kqTien,3)+'</b></div>'+
+      '<div><small><i class="key-ntu"></i>NTU đóng góp</small><b>'+pct(o.kqNtu,3)+'</b></div>'+
+      '<div><small>COF cần thêm</small><b>'+(next==null?'—':nc==null?'Không xác định':money(nc))+'</b></div>'+
+      '<div><small>NON cần thêm</small><b>'+(next==null?'—':nn==null?'Không xác định':money(nn))+'</b></div>'+
+    '</div></div>';
 }
 
 function ovHTML(){
@@ -736,19 +772,19 @@ function ovHTML(){
   var greetingName=String(pf.name||'').trim(),greetingCode=String(pf.code||'').trim(),greetingTeam=String(pf.branch||'').trim();
   var meta=[];if(greetingCode)meta.push('<span>Mã nhân viên: <b>'+esc(greetingCode)+'</b></span>');if(greetingTeam)meta.push('<span>Team: <b>'+esc(greetingTeam)+'</b></span>');
   var h='<section class="profile-greeting" aria-label="Lời chào cá nhân"><div class="profile-greeting-main"><span class="profile-greeting-avatar" aria-hidden="true">✦</span><div><small>CHÀO MỪNG TRỞ LẠI</small><strong>Xin chào, '+(greetingName?esc(greetingName):'bạn')+'!</strong></div></div>'+(meta.length?'<div class="profile-greeting-meta">'+meta.join('')+'</div>':'')+'<p>Chúc bạn một ngày làm việc hiệu quả và đạt mục tiêu KPI!</p></section>';
-  h+='<div class="bhero"><div class="row2"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52"/><circle class="v" cx="60" cy="60" r="52" stroke-dasharray="'+(v*C).toFixed(1)+' '+C.toFixed(1)+'"/>'+(ov>0?'<circle class="o" cx="60" cy="60" r="40" stroke-dasharray="'+(ov*2*Math.PI*40).toFixed(1)+' '+(2*Math.PI*40).toFixed(1)+'" style="stroke-width:7"/>':'')+'</svg><b><span>'+pct(o.total,1)+'<small>hoàn thành</small></span></b></div>'+
-   '<div><small class="k">Thực nhận sau thuế</small><div class="net2">'+money(o.thuc)+'</div><span class="chp g">Bậc bonus '+pct(o.rate,2)+'</span></div></div>'+
-   '<div class="sub">'+(over>=0?'Vượt mức 100%: +'+pct(over):'Còn thiếu '+pct(-over)+' đến mốc 100%')+' · KQ tiền thu '+pct(o.kqTien)+' + KQ NTU '+pct(o.kqNtu)+'</div></div>';
-  h+=kpiNextBonusBar(o);
+  var nc=nx?need(S,'cof'):null,nn=nx?need(S,'non'):null;
+  h+='<div class="bhero hero-kpi"><div class="row2"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52"/><circle class="v" cx="60" cy="60" r="52" stroke-dasharray="'+(v*C).toFixed(1)+' '+C.toFixed(1)+'"/>'+(ov>0?'<circle class="o" cx="60" cy="60" r="40" stroke-dasharray="'+(ov*2*Math.PI*40).toFixed(1)+' '+(2*Math.PI*40).toFixed(1)+'" style="stroke-width:7"/>':'')+'</svg><b><span>'+pct(o.total,1)+'<small>hoàn thành</small></span></b></div>'+
+   '<div class="hero-finance"><div class="hero-finance-top"><small class="k">Thực nhận sau thuế</small><span class="chp g">Bậc bonus '+pct(o.rate,2)+'</span></div>'+
+   '<div class="net2">'+money(o.thuc)+'</div></div></div>'+
+   kpiNextBonusBar(o,nc,nn)+'</div>';
   var tot6=o.cof+o.non,tg6=num(S.tCOF)+num(S.tNON);
   h+='<div class="bento money-progress-grid">'+
    moneyProgressCard('THU COF',o.cof,S.tCOF,o.pCof,num(S.tCOF)/40,'c1','KPI tiền COF')+
    moneyProgressCard('THU NON',o.non,S.tNON,o.pNon,num(S.tNON)/60,'c2','KPI tiền NON')+
-   moneyProgressCard('TỔNG THU COF + NON',tot6,tg6,tg6>0?tot6/tg6:0,tg6/100,'c3','chỉ tiêu tổng (tham khảo)')+
+   moneyProgressCard('TỔNG THU COF + NON',tot6,tg6,tg6>0?tot6/tg6:0,tg6/100,'c3','')+
    '<div class="bt c3"><small>NTU CIC OK</small><b>'+S.ntuOK+' / '+S.tNTU+' bộ</b>'+pg(o.pNtu)+'<i>'+pct(o.pNtu,1)+'</i></div>'+
    '<div class="bt dk"><small>POS quy đổi</small><b>'+money(o.pos)+'</b><i>× bậc '+pct(o.rate,2)+'</i></div></div>';
-  if(nx){var nc=need(S,'cof'),nn=need(S,'non');
-    h+='<p class="mini" style="margin:10px 4px 0">Để lên bậc '+pct(nx,0)+' ('+pct(o.next[1],2)+'): cần thêm khoảng <b>'+(nc==null?'—':money(nc))+'</b> COF, hoặc <b>'+(nn==null?'—':money(nn))+'</b> NON (tính riêng từng loại).</p>'}
+
   h+='<div class="cond" style="margin-top:12px">'+
    cond(o.full,'Điều kiện 100% bonus','Đã đạt điều kiện nhận 100% bonus','Chưa đạt điều kiện nhận 100% bonus',o.full?'':'Bonus hiện chỉ nhận '+Math.round(S.notFull*100)+'%. Còn thiếu '+money(Math.max(0,o.i80-o.nPosThu))+' POS NTU đã thu để nhận 100% bonus.',o.j80)+
    cond(o.resp,'Trách nhiệm và thanh lý NTU','Đã đạt điều kiện nhận trách nhiệm NTU và thanh lý NTU','Chưa đạt điều kiện nhận trách nhiệm NTU và thanh lý NTU',o.resp?'':'Còn thiếu '+money(Math.max(0,o.i85-o.nPosThu))+' POS NTU đã thu để nhận trách nhiệm.',o.j85,'<div class="mini">Hồ sơ đạt mindue: <b>'+o.okN+'/'+S.ntu.length+'</b></div>')+'</div>';
