@@ -870,9 +870,9 @@ function ringKpiProgress(o){
 function kpiNextBonusBar(o,nc,nn){
   var next=o.next?o.next[0]:null;
   var guidance=next==null?'<p class="hero-next-tip">Đã vượt mốc thưởng cao nhất.</p>':
-    '<p class="hero-next-tip">Để lên bậc <b>'+pct(next,0)+'</b> ('+pct(o.next[1],2)+
-    '): cần thêm khoảng <b>'+(nc==null?'—':money(nc))+'</b> COF, hoặc <b>'+
-    (nn==null?'—':money(nn))+'</b> NON (tính riêng từng loại).</p>';
+    '<p class="hero-next-tip">Mốc kế <b>'+pct(next,0)+'</b> cần <b>'+
+    (nc==null?'—':String(Math.round(nc))+'đ')+'</b> COF hoặc <b>'+
+    (nn==null?'—':String(Math.round(nn)))+'</b> NON</p>';
   return '<div class="hero-kpi-lower" aria-label="Đóng góp KPI và mốc thưởng">'+guidance+
     '<div class="hero-kpi-text"><span><i class="key-money"></i>Tiền thu đóng góp: <b>'+pct(o.kqTien,3)+'</b></span>'+
     '<span><i class="key-ntu"></i>NTU đóng góp: <b>'+pct(o.kqNtu,3)+'</b></span></div></div>';
