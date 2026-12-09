@@ -427,6 +427,71 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .hero-kpi-text i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
 .hero-kpi-text .key-money{background:var(--glow)}.hero-kpi-text .key-ntu{background:#55cba0}
 @media(max-width:380px){.ring-kpi-track{bottom:10px}.hero-finance-top .chp{font-size:11px;padding:4px 7px}}
+
+/* Hant: mobile-first dashboard and navigation */
+:root {
+  --hant-ui-radius: 16px;
+  --r: 16px;
+  --page-gutter: clamp(12px, 4vw, 28px);
+  --sh: none;
+}
+body { padding-inline: var(--page-gutter); }
+.wrap { max-width: 960px; }
+.top { align-items: center; padding-block: 15px 19px; }
+.top h1 { font-size: clamp(21px, 5.4vw, 36px); line-height: 1.14; }
+.top .tt { gap: 6px; }
+.top .ib, .top .av { flex-shrink: 0; border-radius: 12px; }
+.sy { min-height: 28px; text-align: left; white-space: normal; }
+.card, .bt, .kc, .collect { border-color: var(--line); box-shadow: none; }
+.card { padding: clamp(13px, 3vw, 22px); }
+.hero-d { background: linear-gradient(135deg,#082f2c,#125544); border-radius: 21px; }
+.hero-kpi { padding: clamp(14px, 3vw, 24px); gap: 15px; }
+.hero-kpi .net2 { font-size: clamp(17px, 5vw, 30px); overflow-wrap: anywhere; }
+.hero-kpi-text { border-top: 1px solid #ffffff37; padding-top: 10px; }
+.money-progress-grid { gap: 10px; }
+.money-progress-track { height: 9px; }
+.money-progress-meta { font-size: 13px; }
+.btn, .btn.sm { min-height: 44px; border-radius: 10px; text-align: center; }
+input:not([type=checkbox]):not([type=radio]), select, textarea { min-height: 44px; font-size: 16px; }
+.collect-head { min-height: 56px; }
+.nav {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transform: none;
+  width: auto;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  gap: 4px;
+  padding: 6px var(--page-gutter) calc(6px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  box-shadow: 0 -4px 18px #0000000d;
+}
+.nav a, .nav a[aria-current=page] {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 54px;
+  grid-auto-flow: row;
+  gap: 4px;
+  padding: 4px 2px;
+  border-radius: 12px;
+  font-size: clamp(10px, 2.7vw, 13px);
+  text-align: center;
+}
+.nav a[aria-current=page] { background: var(--soft); color: var(--accent); }
+.nav a svg, .nav a[aria-current=page] svg { width: 20px; height: 20px; }
+@media (max-width: 380px) {
+  .top { gap: 6px; }
+  .top .ib, .top .av { width: 36px; height: 44px; }
+}
+@media (min-width: 700px) {
+  .nav { left: 50%; right: auto; transform: translateX(-50%); width: min(560px, 90vw); }
+  .money-progress-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .money-progress-track i { transition: none; }
+}
 </style>
 </head>
 <body>
