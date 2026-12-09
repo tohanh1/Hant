@@ -447,6 +447,20 @@ body { padding-inline: var(--page-gutter); }
 .card { padding: clamp(13px, 3vw, 22px); }
 .hero-d { background: linear-gradient(135deg,#082f2c,#125544); border-radius: 21px; }
 .hero-kpi { padding: clamp(14px, 3vw, 24px); gap: 15px; }
+.hero-kpi .ring {
+  border: 9px solid var(--glow, #c8f36e);
+  border-radius: 50%;
+}
+.hero-conditions { display: grid; padding: 0 10px; background: #17110030; border-radius: 10px; }
+.hero-condition { display: grid; gap: 4px; padding: 7px 0; }
+.hero-condition + .hero-condition { border-top: 1px solid #ffffff37; }
+.hero-condition-head, .hero-condition-meter { display: flex; align-items: center; gap: 8px; }
+.hero-condition-head { justify-content: space-between; font-size: 13px; }
+.hero-condition-head .stat { flex-shrink: 0; white-space: nowrap; }
+.hero-condition p { margin: 0; font-size: 12px; }
+.hero-condition-meter .pg { flex: 1; min-width: 0; margin: 0; background: #ffffff45; }
+.hero-condition-meter .pg i { background: var(--glow); }
+.hero-condition-meter span { font-size: 12px; font-variant-numeric: tabular-nums; }
 .hero-kpi .net2 { font-size: clamp(17px, 5vw, 30px); overflow-wrap: anywhere; }
 .hero-kpi-text { border-top: 1px solid #ffffff37; padding-top: 10px; }
 .money-progress-grid { gap: 10px; }
@@ -819,8 +833,11 @@ var cur='tong-quan',view=document.getElementById('view'),qCust='',fCust='all',fN
 var IC={cp:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',pl:'<path d="M12 5v14M5 12h14"/>',se:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'};
 function svg(p){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'}
 function pg(v,cls){return '<div class="pg '+(cls||'')+'"><i style="width:'+Math.min(100,Math.max(0,v*100))+'%"></i></div>'}
-function cond(ok,label,yes,no,hint,v,extra){
-  return '<div class="banner '+(ok?'l2':'l0')+'"><div class="bh"><small class="k">'+label+'</small><span class="stat '+(ok?'ok':'warn')+'">'+(ok?'ĐẠT CHUẨN':'CHƯA ĐẠT')+'</span></div><b>'+(ok?'✓ '+yes:'✗ '+no)+'</b>'+(hint?'<small>'+hint+'</small>':'')+pg(v,ok?'':'r')+(extra||'')+'</div>';
+function cond(ok,label,hint,v){
+  return '<div class="hero-condition"><div class="hero-condition-head"><strong>'+label+'</strong>'+
+    '<span class="stat '+(ok?'ok':'warn')+'">'+(ok?'Đạt':'Chưa đạt')+'</span></div>'+
+    (hint?'<p>'+hint+'</p>':'')+
+    '<div class="hero-condition-meter">'+pg(v)+'<span>'+pct(v,1)+'</span></div></div>';
 }
 function grpOf(c,g){var k=String(c.k||'');if(g==='px')return !!c.x;return g==='kỳ'?(k==='Thu kỳ'||k===NL):g==='1.0'?k==='Thu 1.0':g==='qh'?k==='Thu quá hạn':g==='nl'?k===NL:g==='tl'?k.indexOf('Thanh lý')===0:true}
 function bar(label,v,max,col,marks){
@@ -864,25 +881,25 @@ function kpiNextBonusBar(o,nc,nn){
 function ovHTML(){
   var o=calc(S),nx=o.next?o.next[0]:null;
   var max=Math.max(1.2,o.pCof,o.pNon,o.pNtu,o.total,nx||0)*1.06,mk2=[{at:1}];if(nx)mk2.push({at:nx,c:'nx'});
-  var C=2*Math.PI*52,v=Math.min(o.total,1),ov=Math.max(0,Math.min(o.total-1,1)),over=o.total-1;
   var greetingName=String(pf.name||'').trim(),greetingCode=String(pf.code||'').trim(),greetingTeam=String(pf.branch||'').trim();
   var meta=[];if(greetingCode)meta.push('<span>Mã nhân viên: <b>'+esc(greetingCode)+'</b></span>');if(greetingTeam)meta.push('<span>Team: <b>'+esc(greetingTeam)+'</b></span>');
   var h='<section class="profile-greeting" aria-label="Lời chào cá nhân"><div class="profile-greeting-main"><span class="profile-greeting-avatar" aria-hidden="true">✦</span><div><small>CHÀO MỪNG TRỞ LẠI</small><strong>Xin chào, '+(greetingName?esc(greetingName):'bạn')+'!</strong></div></div>'+(meta.length?'<div class="profile-greeting-meta">'+meta.join('')+'</div>':'')+'<p>Chúc bạn một ngày làm việc hiệu quả và đạt mục tiêu KPI!</p></section>';
   var nc=nx?need(S,'cof'):null,nn=nx?need(S,'non'):null;
-  h+='<div class="bhero hero-kpi"><div class="row2"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52"/><circle class="v" cx="60" cy="60" r="52" stroke-dasharray="'+(v*C).toFixed(1)+' '+C.toFixed(1)+'"/>'+(ov>0?'<circle class="o" cx="60" cy="60" r="40" stroke-dasharray="'+(ov*2*Math.PI*40).toFixed(1)+' '+(2*Math.PI*40).toFixed(1)+'" style="stroke-width:7"/>':'')+'</svg><b><span>'+pct(o.total,1)+'<small>hoàn thành</small></span></b></div>'+
+  h+='<div class="bhero hero-kpi"><div class="row2"><div class="ring"><b><span>'+pct(o.total,1)+'<small>hoàn thành</small></span></b></div>'+
    '<div class="hero-finance"><small class="k">Thực nhận sau thuế</small><div class="hero-finance-top">'+
    '<div class="net2">'+money(o.thuc)+'</div><span class="chp g">Bậc bonus '+pct(o.rate,2)+'</span></div>'+ringKpiProgress(o)+'</div></div>'+
-   kpiNextBonusBar(o,nc,nn)+'</div>';
+   kpiNextBonusBar(o,nc,nn)+
+   '<div class="hero-conditions" aria-label="Điều kiện thưởng">'+
+   cond(o.full,'Điều kiện 100% bonus',o.full?'':'Đang hưởng <b>'+Math.round(S.notFull*100)+'%</b> bonus · Thiếu <b>'+money(Math.max(0,o.i80-o.nPosThu))+'</b> POS NTU',o.j80)+
+   cond(o.resp,'Trách nhiệm và thanh lý NTU',o.resp?'':'Thiếu <b>'+money(Math.max(0,o.i85-o.nPosThu))+'</b> POS NTU',o.j85)+
+   '</div></div>';
   var tot6=o.cof+o.non,tg6=num(S.tCOF)+num(S.tNON);
   h+='<div class="bento money-progress-grid">'+
+   moneyProgressCard('TỔNG THU COF + NON',tot6,tg6,tg6>0?tot6/tg6:0,tg6/100,'c3','')+
    moneyProgressCard('THU COF',o.cof,S.tCOF,o.pCof,num(S.tCOF)/40,'c1','KPI tiền COF')+
    moneyProgressCard('THU NON',o.non,S.tNON,o.pNon,num(S.tNON)/60,'c2','KPI tiền NON')+
-   moneyProgressCard('TỔNG THU COF + NON',tot6,tg6,tg6>0?tot6/tg6:0,tg6/100,'c3','')+
    '<div class="bt c3"><small>NTU CIC OK</small><b>'+S.ntuOK+' / '+S.tNTU+' bộ</b>'+pg(o.pNtu)+'<i>'+pct(o.pNtu,1)+'</i></div></div>';
 
-  h+='<div class="cond" style="margin-top:12px">'+
-   cond(o.full,'Điều kiện 100% bonus','Đã đạt điều kiện nhận 100% bonus','Chưa đạt điều kiện nhận 100% bonus',o.full?'':'Bonus hiện chỉ nhận '+Math.round(S.notFull*100)+'%. Còn thiếu '+money(Math.max(0,o.i80-o.nPosThu))+' POS NTU đã thu để nhận 100% bonus.',o.j80)+
-   cond(o.resp,'Trách nhiệm và thanh lý NTU','Đã đạt điều kiện nhận trách nhiệm NTU và thanh lý NTU','Chưa đạt điều kiện nhận trách nhiệm NTU và thanh lý NTU',o.resp?'':'Còn thiếu '+money(Math.max(0,o.i85-o.nPosThu))+' POS NTU đã thu để nhận trách nhiệm.',o.j85,'<div class="mini">Hồ sơ đạt mindue: <b>'+o.okN+'/'+S.ntu.length+'</b></div>')+'</div>';
   h+='<div class="sec"><h2>Từ POS đến thực nhận</h2><div class="card"><div class="ladder">'+
    '<div><span>POS quy đổi '+money(o.pos)+' × '+pct(o.rate,2)+'</span><b>'+money(o.grossBonus)+'</b></div>'+
    (o.full?'':'<div><span>Chưa đạt 100% bonus, nhận '+Math.round(S.notFull*100)+'%</span><b>× '+Math.round(S.notFull*100)+'%</b></div>')+
