@@ -412,9 +412,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .hero-finance-top{margin-top:5px;align-items:center;flex-wrap:wrap}
 .hero-finance .net2{margin:0;flex:1 1 auto;min-width:90px}
 
-/* Compact ring-only KPI bar and simple contribution lines */
-.hero-kpi .ring{overflow:visible}
-.ring-kpi-track{position:absolute;left:15%;right:15%;bottom:12px;height:6px;border-radius:999px;background:rgba(255,255,255,.21);display:flex;overflow:visible;z-index:2}
+/* KPI contribution bar below the net pay, alongside the ring. */
+.hero-kpi .hero-finance{align-self:stretch;display:flex;flex-direction:column}
+.ring-kpi-track{position:relative;flex:none;height:7px;margin:auto 0 13px;border-radius:999px;background:rgba(255,255,255,.21);display:flex;overflow:visible}
+.hero-finance-top{margin-bottom:12px}
 .ring-kpi-track>span{height:100%;display:block}
 .ring-kpi-money{background:var(--glow);border-radius:999px 0 0 999px}
 .ring-kpi-ntu{background:#55cba0;border-radius:0 999px 999px 0}
@@ -426,7 +427,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .hero-kpi-text b{font-variant-numeric:tabular-nums;color:#fff;font-size:13px}
 .hero-kpi-text i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
 .hero-kpi-text .key-money{background:var(--glow)}.hero-kpi-text .key-ntu{background:#55cba0}
-@media(max-width:380px){.ring-kpi-track{bottom:10px}.hero-finance-top .chp{font-size:11px;padding:4px 7px}}
+@media(max-width:380px){.hero-finance-top .chp{font-size:11px;padding:4px 7px}}
 
 /* Hant: mobile-first dashboard and navigation */
 :root {
@@ -449,6 +450,22 @@ body { padding-inline: var(--page-gutter); }
 .hero-kpi .net2 { font-size: clamp(17px, 5vw, 30px); overflow-wrap: anywhere; }
 .hero-kpi-text { border-top: 1px solid #ffffff37; padding-top: 10px; }
 .money-progress-grid { gap: 10px; }
+.money-progress.c1 .money-progress-head strong,
+.money-progress.c2 .money-progress-head strong {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 650;
+}
+.money-progress.c3 .money-progress-head strong {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border-radius: 9px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: clamp(22px, 5.5vw, 30px);
+  font-weight: 850;
+  line-height: 1.15;
+}
 .money-progress-track { height: 9px; }
 .money-progress-meta { font-size: 13px; }
 .btn, .btn.sm { min-height: 44px; border-radius: 10px; text-align: center; }
@@ -823,7 +840,7 @@ function moneyProgressCard(label,amount,target,pctValue,onePct,colorClass,note){
    (note?'<i class="money-progress-unit">'+(ready?money(onePct)+' = 1% '+note:'Chưa có hệ số 1%')+'</i>':'')+'</div>';
 }
 /* KPI contributions are percentage points, not separate collection attainment rates. */
-/* Micro stacked bar: placed one text line below the 'hoàn thành' label in the ring. */
+/* Stacked KPI contribution bar. */
 function ringKpiProgress(o){
   var next=o.next?o.next[0]:null,scale=Math.max(1,o.total,next||0)*1.04;
   var a=Math.max(0,num(o.kqTien)),b=Math.max(0,num(o.kqNtu));
@@ -852,17 +869,16 @@ function ovHTML(){
   var meta=[];if(greetingCode)meta.push('<span>Mã nhân viên: <b>'+esc(greetingCode)+'</b></span>');if(greetingTeam)meta.push('<span>Team: <b>'+esc(greetingTeam)+'</b></span>');
   var h='<section class="profile-greeting" aria-label="Lời chào cá nhân"><div class="profile-greeting-main"><span class="profile-greeting-avatar" aria-hidden="true">✦</span><div><small>CHÀO MỪNG TRỞ LẠI</small><strong>Xin chào, '+(greetingName?esc(greetingName):'bạn')+'!</strong></div></div>'+(meta.length?'<div class="profile-greeting-meta">'+meta.join('')+'</div>':'')+'<p>Chúc bạn một ngày làm việc hiệu quả và đạt mục tiêu KPI!</p></section>';
   var nc=nx?need(S,'cof'):null,nn=nx?need(S,'non'):null;
-  h+='<div class="bhero hero-kpi"><div class="row2"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52"/><circle class="v" cx="60" cy="60" r="52" stroke-dasharray="'+(v*C).toFixed(1)+' '+C.toFixed(1)+'"/>'+(ov>0?'<circle class="o" cx="60" cy="60" r="40" stroke-dasharray="'+(ov*2*Math.PI*40).toFixed(1)+' '+(2*Math.PI*40).toFixed(1)+'" style="stroke-width:7"/>':'')+'</svg><b><span>'+pct(o.total,1)+'<small>hoàn thành</small></span></b>'+ringKpiProgress(o)+'</div>'+
+  h+='<div class="bhero hero-kpi"><div class="row2"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52"/><circle class="v" cx="60" cy="60" r="52" stroke-dasharray="'+(v*C).toFixed(1)+' '+C.toFixed(1)+'"/>'+(ov>0?'<circle class="o" cx="60" cy="60" r="40" stroke-dasharray="'+(ov*2*Math.PI*40).toFixed(1)+' '+(2*Math.PI*40).toFixed(1)+'" style="stroke-width:7"/>':'')+'</svg><b><span>'+pct(o.total,1)+'<small>hoàn thành</small></span></b></div>'+
    '<div class="hero-finance"><small class="k">Thực nhận sau thuế</small><div class="hero-finance-top">'+
-   '<div class="net2">'+money(o.thuc)+'</div><span class="chp g">Bậc bonus '+pct(o.rate,2)+'</span></div></div></div>'+
+   '<div class="net2">'+money(o.thuc)+'</div><span class="chp g">Bậc bonus '+pct(o.rate,2)+'</span></div>'+ringKpiProgress(o)+'</div></div>'+
    kpiNextBonusBar(o,nc,nn)+'</div>';
   var tot6=o.cof+o.non,tg6=num(S.tCOF)+num(S.tNON);
   h+='<div class="bento money-progress-grid">'+
    moneyProgressCard('THU COF',o.cof,S.tCOF,o.pCof,num(S.tCOF)/40,'c1','KPI tiền COF')+
    moneyProgressCard('THU NON',o.non,S.tNON,o.pNon,num(S.tNON)/60,'c2','KPI tiền NON')+
    moneyProgressCard('TỔNG THU COF + NON',tot6,tg6,tg6>0?tot6/tg6:0,tg6/100,'c3','')+
-   '<div class="bt c3"><small>NTU CIC OK</small><b>'+S.ntuOK+' / '+S.tNTU+' bộ</b>'+pg(o.pNtu)+'<i>'+pct(o.pNtu,1)+'</i></div>'+
-   '<div class="bt dk"><small>POS quy đổi</small><b>'+money(o.pos)+'</b><i>× bậc '+pct(o.rate,2)+'</i></div></div>';
+   '<div class="bt c3"><small>NTU CIC OK</small><b>'+S.ntuOK+' / '+S.tNTU+' bộ</b>'+pg(o.pNtu)+'<i>'+pct(o.pNtu,1)+'</i></div></div>';
 
   h+='<div class="cond" style="margin-top:12px">'+
    cond(o.full,'Điều kiện 100% bonus','Đã đạt điều kiện nhận 100% bonus','Chưa đạt điều kiện nhận 100% bonus',o.full?'':'Bonus hiện chỉ nhận '+Math.round(S.notFull*100)+'%. Còn thiếu '+money(Math.max(0,o.i80-o.nPosThu))+' POS NTU đã thu để nhận 100% bonus.',o.j80)+
@@ -969,7 +985,8 @@ function updThu(){
   var kd=document.getElementById('kinds');
   if(kd)kd.innerHTML=[['kỳ','Thu kỳ'],['qh','Thu quá hạn'],['tl','Thanh lý']].map(function(g){
     var s=0,n=0;S.cust.forEach(function(c){if(grpOf(c,g[0])&&(has(c.cof)||has(c.non))){s+=num(c.cof)+num(c.non);n++}});
-    return '<div class="kc"><small>'+g[1]+'</small><b>'+money(s)+'</b><i>'+n+' khoản thu</i></div>'}).join('')+(function(){var a=0,p=0,n=0;S.cust.forEach(function(c){if(c.x){a+=num(c.xa);p+=num(c.pe);n++}});return '<div class="kc px"><small>Thu chỉ tính POS quy đổi</small><b>'+money(a)+'</b><i>POS '+grp(p)+' · '+n+' khoản</i></div>'})();
+    return '<div class="kc"><small>'+g[1]+'</small><b>'+money(s)+'</b><i>'+n+' khoản thu</i></div>'}).join('')+
+    '<div class="kc px"><small>POS quy đổi</small><b>'+money(o.pos)+'</b><i>× bậc '+pct(o.rate,2)+'</i></div>';
   document.querySelectorAll('.row[data-l=cust]').forEach(function(r){
     var c=S.cust.filter(function(x){return x.id===r.dataset.id})[0];if(!c)return;
     r.classList.toggle('hit',got(c)&&!c.x);r.classList.toggle('px',!!c.x);
